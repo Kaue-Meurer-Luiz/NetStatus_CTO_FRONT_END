@@ -1,7 +1,19 @@
 import axios from 'axios';
 
-// A API pública continua sendo usada nas operações existentes.
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://netstatus.duckdns.org/api';
+// URL da API definida conforme o ambiente de execução.
+const API_BASE_URL = import.meta.env.VITE_API_URL;
+
+if (!API_BASE_URL) {
+  throw new Error('A variável VITE_API_URL não foi configurada.');
+}
+
+// Impede o acesso à API de produção durante o desenvolvimento.
+if (
+  import.meta.env.DEV &&
+  API_BASE_URL !== 'http://localhost:8080/api'
+) {
+  throw new Error('O ambiente DEV deve utilizar a API local.');
+}
 
 // Instância do axios com configurações padrão
 const api = axios.create({
